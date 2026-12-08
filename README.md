@@ -6,7 +6,7 @@ A single-page Quran reader. A purple arrow follows the recitation word by word, 
 
 ## Features
 
-- Mushaf page view styled like a printed Quran page (gold frame, juz/surah header, page-number medallion); lines flow on phones so the words stay large
+- Mushaf page view styled like a printed Indo-Pak mushaf on every page: patterned maroon/green border, framed surah name, ruled lines, rosette verse markers (or a simple frame); lines flow on phones so the words stay large
 - Indo-Pak script (default) or Uthmani script, both with colour-coded tajweed (exact on Uthmani; mapped letter-by-letter onto Indo-Pak, so approximate) and a toggleable legend
 - Adjustable spacing between words (Normal / Wide / Extra wide) and text size
 - A moving arrow, a green current word, or both; auto-scroll and auto-advance to the next surah / page / juz
