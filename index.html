@@ -159,24 +159,36 @@ body.off-ikhfa .tj-ikhfa, body.off-qalqalah .tj-qalqalah, body.off-madd .tj-madd
 .verse.on .tr{color:var(--ink)}
 body.no-tr .tr{display:none}
 
-/* Mushaf (15-line page) layout */
-.mpage{position:relative;margin:14px auto 22px;max-width:780px;background:var(--paper);border:1px solid var(--line);
-  border-radius:12px;box-shadow:var(--shadow);padding:16px 16px 8px}
-.mpage::before{content:"";position:absolute;inset:6px;border:1px solid var(--gold);border-radius:8px;opacity:.35;pointer-events:none}
+/* Mushaf page: styled like a printed Quran page (double gold frame, page header, page-number medallion) */
+.mpage{position:relative;margin:18px auto 28px;max-width:820px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  box-shadow:var(--shadow),inset 0 0 0 7px var(--paper),inset 0 0 0 9px var(--gold),inset 0 0 0 13px var(--paper),inset 0 0 0 14px rgba(176,141,60,.55);
+  padding:clamp(26px,4.5vw,52px) clamp(22px,5vw,60px) 18px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--muted);
+  border-bottom:1px solid rgba(176,141,60,.45);padding:0 2px 8px;margin-bottom:clamp(8px,1.5vw,16px);font-variant-numeric:tabular-nums}
+.mhead .ar-name{font-family:'Amiri Quran','Amiri',serif;font-size:19px;color:var(--ink);direction:rtl}
 .mline{display:flex;flex-direction:row;direction:rtl;justify-content:space-between;align-items:baseline;white-space:nowrap;
-  gap:var(--gap);font-family:var(--ar-font),'Amiri Quran','Scheherazade New',serif;line-height:calc(var(--lh) - .15)}
+  gap:var(--gap);font-family:var(--ar-font),'Amiri Quran','Scheherazade New',serif;line-height:var(--lh)}
 .mline>*{flex:0 0 auto}
 .mline.c{justify-content:center;gap:calc(var(--gap) + .2em)}
-.mpage .sh{margin:6px 0}
+.mpage .sh{margin:10px 0 6px}
+.mpage-no{display:flex;justify-content:center;margin-top:clamp(10px,2vw,18px);padding-top:8px;border-top:1px solid rgba(176,141,60,.45)}
+.mpage-no span{display:inline-grid;place-items:center;min-width:2.4em;height:2.4em;padding:0 .4em;border:1.5px solid var(--gold);border-radius:50%;
+  font-family:'Amiri',serif;font-size:15px;color:var(--gold);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(176,141,60,.45)}
+/* Narrow screens: let the page's lines flow so the words stay large (Settings: "Keep text large") */
+.mpage.flow .mtext .mline{display:inline;white-space:normal}
+.mpage.flow .mtext{direction:rtl;font-family:var(--ar-font),'Amiri Quran','Scheherazade New',serif;line-height:var(--lh);word-spacing:var(--wsp);text-align:right}
+body.sp-normal .mpage.flow .mtext{text-align:justify;text-align-last:right}
+.mpage.flow .mtext .mline.bl{display:block;text-align:center}
+.mpage.flow .mhead,.mpage.flow .mpage-no,.mpage.flow .sh{direction:ltr;word-spacing:normal}
+.mhead,.sh-en,.mpage-no{font-family:var(--ui)}
 @media (min-width:1100px){
-  #content.mushaf .mpage{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:0 32px;max-width:1240px;padding:22px 26px 12px}
-  #content.mushaf .mtr{border-top:0;border-left:1px dashed var(--line);margin-top:0;padding:4px 0 4px 24px;align-self:start;position:sticky;top:calc(var(--top-h) + 16px);max-height:calc(100vh - var(--top-h) - var(--bot-h) - 40px);overflow-y:auto}
-  body.no-tr #content.mushaf .mpage{grid-template-columns:minmax(0,1fr);max-width:820px}
+  #content.mushaf .mpage{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:0 36px;max-width:1260px}
+  #content.mushaf .mtr{border-top:0;border-left:1px dashed var(--line);margin-top:0;padding:4px 0 4px 26px;align-self:start;position:sticky;top:calc(var(--top-h) + 16px);max-height:calc(100vh - var(--top-h) - var(--bot-h) - 40px);overflow-y:auto}
+  body.no-tr #content.mushaf .mpage{grid-template-columns:minmax(0,1fr);max-width:860px}
 }
-.mpage-no{text-align:center;font-size:13px;color:var(--muted);padding:6px 0 4px;font-variant-numeric:tabular-nums}
-.mtr{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.mtr{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px}
 .mtr .tr{margin:.45em 0;padding:4px 8px;border-radius:10px;transition:background-color .3s}
-.mtr .tr b{font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums;margin-right:4px}
+.mtr .tr b{font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums;margin-right:6px}
 .mtr .tr.on{background:var(--verse-on);color:var(--ink)}
 
 /* Navigation footer */
@@ -375,11 +387,15 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     <div class="seg" data-setting="spacing" role="group" aria-label="Word spacing">
       <button data-v="normal">Normal</button><button data-v="wide">Wide</button><button data-v="xwide">Extra wide</button>
     </div>
-    <p class="note">Wider spacing makes each word easier to pick out (helpful for low vision or PCA). Verse-by-verse layout keeps the text at full size; the Mushaf page layout shrinks text to fit its fixed lines.</p>
+    <p class="note">Wider spacing makes each word easier to pick out (helpful for low vision or PCA). With “Keep text large”, the Mushaf page lets its lines flow on narrow screens instead of shrinking the words.</p>
 
     <h3>Layout &amp; text</h3>
     <div class="seg" data-setting="layout" role="group" aria-label="Layout">
-      <button data-v="verses">Verse by verse</button><button data-v="mushaf">Mushaf page lines</button>
+      <button data-v="mushaf">Mushaf page</button><button data-v="verses">Verse by verse</button>
+    </div>
+    <div class="lbl">Mushaf page on narrow screens</div>
+    <div class="seg" data-setting="mushafFit" role="group" aria-label="Mushaf page on narrow screens">
+      <button data-v="wrap">Keep text large</button><button data-v="exact">Exact page lines</button>
     </div>
     <div class="card">
       <div class="row" id="fontRowSetting"><span>Uthmani font</span>
@@ -392,7 +408,7 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
 
     <h3>Tajweed colours</h3>
-    <p class="note" id="tjNote" hidden>Tajweed colours are only available with the Uthmani script. The Indo-Pak text from Quran.com has no tajweed markup.</p>
+    <p class="note" id="tjNote" hidden>Indo-Pak colours are approximate: Quran.com only marks tajweed on the Uthmani text, so the app maps each colour onto the matching Indo-Pak letter. Occasionally a colour is missing where the two spellings differ.</p>
     <div class="card" id="tjCard">
       <label class="row tog"><span>Colour-coded tajweed</span><input type="checkbox" data-setting="tajweed"><i></i></label>
       <label class="row tog"><span>Show legend bar<small>Tap a rule in the bar to switch it on/off</small></span><input type="checkbox" data-setting="legend"><i></i></label>
@@ -531,7 +547,7 @@ const DEFAULTS = {
   reciter:'qdc:7', speed:1, repeat:false,
   track:'both', ptrPos:'below', follow:true, autoAdvance:true,
   script:'indopak', spacing:'wide',
-  layout:'verses', font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
+  layout:'mushaf', mushafFit:'wrap', font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
   translation:true, trId:20, tajweed:true, legend:false, tjOff:[],
   theme:'auto', source:'auto',
 };
@@ -640,6 +656,49 @@ function runsToWords(runs){
 }
 const joinRuns = runs => runs.map(r => r.t).join('');
 
+// ---- Uthmani tajweed -> Indo-Pak (approximate) --------------------------------------------
+// Quran.com only marks tajweed on Uthmani text. Both scripts share the same words and nearly the
+// same consonant skeleton, so each word is split into letter clusters (letter + its marks), the
+// clusters are aligned by longest common subsequence (spelling variants normalised), and each
+// colour is copied to the matching Indo-Pak letter. Words that align poorly stay uncoloured.
+const TJ_BASE_RE = /[ء-غـ-يٮٯٱ-ۓەۮۯۺ-ۼۿ]/;
+const TJ_NORM = { 'ٱ':'ا','أ':'ا','إ':'ا','آ':'ا','ٲ':'ا','ٳ':'ا','ى':'ي','ی':'ي','ې':'ي','ئ':'ي','ٮ':'ي','ک':'ك','ہ':'ه','ھ':'ه','ۀ':'ه','ة':'ه','ۃ':'ه','ؤ':'و','ـ':'' };
+function tjClusters(chars){
+  const out = [];
+  for (const { ch, c } of chars) {
+    const base = TJ_BASE_RE.test(ch);
+    if (base || !out.length) out.push({ key: base ? (ch in TJ_NORM ? TJ_NORM[ch] : ch) : '', base: ch, marks: '', baseCls: base ? c : null, markCls: base ? null : c });
+    else { const k = out[out.length - 1]; k.marks += ch; if (c && !k.markCls) k.markCls = c; }
+  }
+  return out;
+}
+function mapTajweed(uthRuns, indoText){
+  const uChars = []; for (const r of uthRuns) for (const ch of r.t) uChars.push({ ch, c: r.c });
+  const U0 = tjClusters(uChars);
+  const U = U0.filter((k, i) => {            // a coloured tatweel ("ـٰ" madd) hands its colour to the letter before it
+    if (k.key !== '' || i === 0) return true;
+    const cls = k.baseCls || k.markCls, p = U0[i - 1];
+    if (cls && !p.baseCls && !p.markCls) p.markCls = cls;
+    return false;
+  });
+  const I = tjClusters(Array.from(indoText, ch => ({ ch, c: null })));
+  const n = U.length, m = I.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = U[i].key && U[i].key === I[j].key ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, matched = 0;
+  while (i < n && j < m) {
+    if (U[i].key && U[i].key === I[j].key) { I[j].baseCls = U[i].baseCls; I[j].markCls = U[i].markCls; matched++; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+  }
+  const letters = Math.min(U.filter(k => k.key).length, I.filter(k => k.key).length) || 1;
+  if (matched / letters < 0.6) return [{ t: indoText, c: null }];
+  const runs = [];
+  const push = (t, c) => { if (!t) return; const l = runs[runs.length - 1]; if (l && l.c === c) l.t += t; else runs.push({ t, c }); };
+  for (const k of I) { if (k.baseCls) push(k.base + k.marks, k.baseCls); else { push(k.base, null); push(k.marks, k.markCls); } }
+  return runs;
+}
+
 /* =========================================================================
    DATA LAYER
    ========================================================================= */
@@ -666,7 +725,7 @@ async function loadChapters(){
 
 // Indo-Pak words can carry a pause mark after a run of spaces ("يَلِدۡ   ۙ") plus RLM / zero-width marks:
 // keep the mark attached to its word with one thin no-break space so it never looks like a separate word.
-const cleanIndoPak = t => String(t).replace(/[\u200B\u200E\u200F]/g, '').replace(/\s+/g, '\u202F').replace(/^\u202F|\u202F$/g, '');
+const cleanIndoPak = t => String(t).replace(/[\u200B\u200E\u200F\uFEFF]/g, '').replace(/\s+/g, '\u202F').replace(/^\u202F|\u202F$/g, '');
 function normQC(v){
   const [ch, ay] = v.verse_key.split(':').map(Number);
   const ws = (v.words || []).filter(w => w.char_type_name === 'word');
@@ -676,11 +735,11 @@ function normQC(v){
     return { t, runs:[{ t, c:null }], line:w.line_number, page:w.page_number };
   });
   if (!words.length && v.text_uthmani) words = runsToWords([{ t:v.text_uthmani, c:null }]).map(r => ({ t:joinRuns(r), runs:r }));
-  if (!indo && v.text_uthmani_tajweed) {
+  if (v.text_uthmani_tajweed) {
     try {
       const tw = runsToWords(runsFromQCHtml(v.text_uthmani_tajweed));
-      if (tw.length === words.length) tw.forEach((r, k) => { words[k].runs = r; });
-    } catch {}
+      if (tw.length === words.length) tw.forEach((r, k) => { words[k].runs = indo ? mapTajweed(r, words[k].t) : r; });
+    } catch (e) { console.warn('tajweed', v.verse_key, e); }
   }
   return { type:'verse', key:v.verse_key, ch, ay, words, tr:cleanTr(v.translations?.[0]?.text), page:v.page_number, juz:v.juz_number };
 }
@@ -727,7 +786,7 @@ function buildItems(verses){
   for (const v of verses) {
     if (v.ay === 1 && v.ch !== 1 && v.ch !== 9) {
       out.push({ type:'basmala', key:`${v.ch}:0`, ch:v.ch, ay:0, tr:BASMALA_TR, page:v.page, juz:v.juz,
-        words:(provider === 'qc' && S.script === 'indopak' ? BASMALA_INDOPAK.map(t => [{ t, c:null }]) : BASMALA_RUNS()).map(r => ({ t:joinRuns(r), runs:r })) });
+        words:(provider === 'qc' && S.script === 'indopak' ? BASMALA_RUNS().map((r, k) => mapTajweed(r, BASMALA_INDOPAK[k])) : BASMALA_RUNS()).map(r => ({ t:joinRuns(r), runs:r })) });
     }
     out.push(v);
   }
@@ -783,15 +842,19 @@ function renderMushaf(){
     if (line.length) {
       const words = line.filter(x => x.startsWith('<span class="w"')).length;
       const center = curPage <= 2 || words < 4;
-      h += `<div class="mline${center ? ' c' : ''}">${line.join('')}</div>`;
+      h += `<div class="mline${center ? ' c' : ''}">${line.join(' ')}</div>\n`;
     }
     line = []; lineKey = null;
   };
-  const openPage = p => { closePage(); curPage = p; h += `<section class="mpage" data-page="${p}"><div class="mtext">`; };
+  const openPage = (p, it) => {
+    closePage(); curPage = p;
+    const c = chap(it.ch);
+    h += `<section class="mpage" data-page="${p}"><div class="mtext"><div class="mhead"><span>Juz ${it.juz ?? ''}</span><span class="ar-name">${esc(c.ar)}</span><span>${esc(c.name)}</span></div>`;
+  };
   const closePage = () => {
     if (curPage === null) return;
     flushLine();
-    h += `<div class="mpage-no">${toAr(curPage)}</div></div>`;
+    h += `<div class="mpage-no"><span>${toAr(curPage)}</span></div></div>`;
     if (pageTr.length) h += `<div class="mtr">${pageTr.join('')}</div>`;
     h += '</section>'; pageTr = []; curPage = null;
   };
@@ -799,18 +862,18 @@ function renderMushaf(){
     const prev = items[i - 1];
     const firstPage = it.words[0]?.page ?? it.page;
     if (startsChapter(it, prev)) {
-      if (firstPage !== curPage) openPage(firstPage);
+      if (firstPage !== curPage) openPage(firstPage, it);
       flushLine();
       if (it.type === 'basmala' || it.ch === 1 || it.ch === 9) h += surahHead(it.ch);
     }
     if (it.type === 'basmala') {
-      if (firstPage !== curPage) openPage(firstPage);
-      h += `<div class="mline c" data-box="${i}">${it.words.map((_, wi) => wordHTML(it, wi)).join('')}</div>`;
+      if (firstPage !== curPage) openPage(firstPage, it);
+      h += `<div class="mline c bl" data-box="${i}">${it.words.map((_, wi) => wordHTML(it, wi)).join(' ')}</div>\n`;
       return;
     }
     it.words.forEach((w, wi) => {
       const p = w.page ?? it.page;
-      if (p !== curPage) openPage(p);
+      if (p !== curPage) openPage(p, it);
       const lk = `${p}:${w.line}`;
       if (lk !== lineKey) { flushLine(); lineKey = lk; }
       line.push(wordHTML(it, wi));
@@ -853,13 +916,15 @@ function render(){
 function fitMushaf(){
   if (!content.classList.contains('mushaf')) return;
   for (const pg of content.querySelectorAll('.mpage')) {
+    pg.classList.remove('flow');
     pg.style.fontSize = S.size + 'px';
     let ratio = 1;
     for (const l of pg.querySelectorAll('.mline')) {
       const sw = l.scrollWidth, cw = l.clientWidth;
       if (sw > cw + 1) ratio = Math.min(ratio, cw / sw);
     }
-    if (ratio < 1) pg.style.fontSize = Math.max(12, Math.floor(S.size * ratio * 0.97 * 10) / 10) + 'px';
+    if (ratio < 0.82 && S.mushafFit === 'wrap') pg.classList.add('flow');          // keep the words large: let lines flow
+    else if (ratio < 1) pg.style.fontSize = Math.max(12, Math.floor(S.size * ratio * 0.97 * 10) / 10) + 'px';
   }
   for (const el of content.getElementsByClassName('w')) el._fs = 0;
 }
@@ -1395,7 +1460,7 @@ function fillTranslations(){ $('#trSel').innerHTML = TRANSLATIONS.map(t => `<opt
 function renderLegend(){
   const chips = TJ_GROUPS.map(g => `<button class="lg" data-tj="${g.k}" style="--c:var(--tj-${g.k})" aria-pressed="${!S.tjOff.includes(g.k)}" title="${esc(g.desc)}"><i></i>${g.label}</button>`).join('');
   $('#legend').innerHTML = chips;
-  $('#legend').hidden = !(S.legend && S.tajweed && S.script !== 'indopak');
+  $('#legend').hidden = !(S.legend && S.tajweed);
   $('#legendFull').innerHTML = TJ_GROUPS.map(g => `<label class="row tog" style="--c:var(--tj-${g.k})"><span><span><i class="sw"></i>${g.label}</span><small>${esc(g.desc)}</small></span><input type="checkbox" data-tj="${g.k}" ${S.tjOff.includes(g.k) ? '' : 'checked'}><i></i></label>`).join('');
 }
 function toggleTj(k){
@@ -1404,7 +1469,7 @@ function toggleTj(k){
 }
 function applyTajweed(){
   const b = document.body;
-  b.classList.toggle('no-tj', !S.tajweed || S.script === 'indopak');
+  b.classList.toggle('no-tj', !S.tajweed);
   TJ_GROUPS.forEach(g => b.classList.toggle('off-' + g.k, S.tjOff.includes(g.k)));
 }
 function applyTheme(){
@@ -1418,10 +1483,10 @@ function applyScriptUI(){
   document.body.classList.toggle('indopak', indo);
   ['normal', 'wide', 'xwide'].forEach(k => document.body.classList.toggle('sp-' + k, S.spacing === k));
   $('#fontRowSetting').hidden = indo;
-  $('#tjNote').hidden = !indo; $('#tjCard').hidden = indo; $('#legendFull').hidden = indo;
+  $('#tjNote').hidden = !indo;
   $('#scriptNote').textContent = indo
-    ? 'Indo-Pak (South Asian) Naskh script, as printed in Indian and Pakistani mushafs. Tajweed colours are not available for this script.'
-    : 'Uthmani script as in the Madani mushaf, with colour-coded tajweed.';
+    ? 'Indo-Pak (South Asian) Naskh script, as printed in Indian and Pakistani mushafs. Tajweed colours are mapped from the Uthmani markup (approximate).'
+    : 'Uthmani script as in the Madani mushaf, with exact colour-coded tajweed.';
   applyTajweed(); renderLegend();
 }
 function applyTypography(){
@@ -1474,7 +1539,7 @@ function setSetting(k, v){
     }
     case 'tajweed': applyTajweed(); renderLegend(); break;
     case 'legend': renderLegend(); break;
-    case 'translation': fitMushaf(); refreshCursor(true); break;
+    case 'translation': case 'mushafFit': fitMushaf(); refreshCursor(true); break;
     case 'layout': render(); break;
     case 'track': case 'ptrPos': applyTrack(); break;
     case 'speed': applySpeed(); break;
