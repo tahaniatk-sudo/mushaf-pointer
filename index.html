@@ -333,6 +333,7 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
     <select id="reciterSel" class="sel sel-rec" data-setting="reciter" aria-label="Reciter"></select>
     <div class="acts">
+      <button class="ib" id="layoutBtn" aria-label="Switch layout"></button>
       <button class="ib" id="fontBtn" aria-label="Text size" aria-expanded="false"><span class="aa">Aa</span></button>
       <button class="ib" id="setBtn" aria-label="Settings"></button>
       <button class="ib" id="focusBtn" aria-label="Focus mode"></button>
@@ -556,6 +557,8 @@ const ICONS = {
   unfocus:'<svg viewBox="0 0 24 24"><path d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/></svg>',
   close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   tri:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  mushaf:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="12" rx=".5" stroke-dasharray="2 1.4"/><path d="M9.5 10h5M9.5 12.5h5M9.5 15h5"/></svg>',
+  verses:'<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h10M5 15h14M5 19h10"/></svg>',
 };
 
 /* =========================================================================
@@ -575,6 +578,9 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const S = Object.assign({}, DEFAULTS, store.get('mp.settings.v2') || {});
+// Settings schema v3: the Mushaf page became the default view; saved settings from earlier visits
+// still said "verses", so switch existing visitors to the Mushaf page once (they can switch back).
+if ((S.schema || 0) < 3) { S.layout = 'mushaf'; S.mushafFit = S.mushafFit || 'wrap'; S.frame = S.frame || 'ornate'; S.schema = 3; store.set('mp.settings.v2', S); }
 let saveTimer = 0;
 const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set('mp.settings.v2', S), 250); };
 
@@ -1520,6 +1526,12 @@ function applyTypography(){
   ptr.shown = false; ptrEl.classList.remove('show');
   refreshCursor(true);
 }
+function updateLayoutBtn(){
+  const b = $('#layoutBtn'), m = S.layout === 'mushaf';
+  b.innerHTML = m ? ICONS.verses : ICONS.mushaf;          // the icon shows what a tap switches to
+  b.setAttribute('aria-label', m ? 'Switch to verse-by-verse view' : 'Switch to Mushaf page view');
+  b.title = b.getAttribute('aria-label');
+}
 const TRACK_ORDER = ['pointer', 'highlight', 'both'];
 function applyTrack(){
   const b = $('#trackBtn');
@@ -1561,7 +1573,7 @@ function setSetting(k, v){
     case 'legend': renderLegend(); break;
     case 'translation': case 'mushafFit': fitMushaf(); refreshCursor(true); break;
     case 'frame': applyScriptUI(); fitMushaf(); refreshCursor(true); break;
-    case 'layout': render(); break;
+    case 'layout': render(); updateLayoutBtn(); break;
     case 'track': case 'ptrPos': applyTrack(); break;
     case 'speed': applySpeed(); break;
     case 'follow': if (v) { userScrollUntil = 0; $('#resume').hidden = true; follow(cur.el, true); } break;
@@ -1669,6 +1681,10 @@ function bindUI(){
   $('#closeDrawer').addEventListener('click', () => openDrawer(false));
   $('#scrim').addEventListener('click', () => openDrawer(false));
   $('#focusBtn').addEventListener('click', () => toggleFocus());
+  $('#layoutBtn').addEventListener('click', () => {
+    setSetting('layout', S.layout === 'mushaf' ? 'verses' : 'mushaf');
+    toast(S.layout === 'mushaf' ? 'Mushaf page view' : 'Verse-by-verse view', 1500);
+  });
   $('#focusExit').addEventListener('click', () => toggleFocus(false));
 
   // player
@@ -1757,7 +1773,7 @@ function bindUI(){
   installIcon();
   applyTheme(); fillReciters(); fillTranslations(); bindUI();
   syncSettingsUI(); applyTajweed(); renderLegend(); applyTrack(); applySpeed();
-  applyScriptUI(); applyTypography();
+  applyScriptUI(); applyTypography(); updateLayoutBtn();
   observeBars();
   await loadChapters();
   fillUnitSel();
