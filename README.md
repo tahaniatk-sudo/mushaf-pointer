@@ -8,7 +8,8 @@ A single-page Quran reader. A purple arrow follows the recitation word by word, 
 
 - Mushaf page view styled like a printed Indo-Pak mushaf on every page: patterned maroon/green border, framed surah name, ruled lines, rosette verse markers (or a simple frame); lines flow on phones so the words stay large
 - Indo-Pak script (default) or Uthmani script, both with colour-coded tajweed (exact on Uthmani; mapped letter-by-letter onto Indo-Pak, so approximate) and a toggleable legend
-- Adjustable spacing between words (Normal / Wide / Extra wide) and text size
+- Accessibility for low vision and PCA: text size buttons at the top (A− / A+), pinch to resize text, adjustable word spacing, spotlight on the current verse, reading ruler, larger arrow, thicker letters, high-contrast colours, optional pause after each verse
+- Every button has a description: hover (computer) or press and hold (phone/tablet), optional names under the buttons, and a help guide that opens on the first visit
 - A moving arrow, a green current word, or both; auto-scroll and auto-advance to the next surah / page / juz
 - 20 reciters. Reciters marked "word-synced" use Quran.com's real word timestamps; the others use estimated timing
 - English translation (several translations to choose from), play/pause, previous/next verse, verse picker, speed 0.5×–2×, repeat verse

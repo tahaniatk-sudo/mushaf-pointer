@@ -35,6 +35,15 @@
   --bg:#f2e8d0; --paper:#f8efda; --ink:#3a2e1b; --muted:#7b6a4d; --line:#dfd0ad;
   --chip:#eadcbc; --bar:rgba(242,232,208,.9); --word-on:#05772f;
 }
+/* High contrast (low vision / PCA): pure black on white, darker tajweed colours */
+[data-theme=contrast]{
+  --bg:#ffffff; --paper:#ffffff; --ink:#000000; --muted:#1f1f1f; --line:#000000;
+  --chip:#efefef; --bar:#ffffff; --shadow:none;
+  --accent:#00593a; --ptr:#5b17c9; --ptr-glow:rgba(91,23,201,.45);
+  --word-on:#006b2c; --hl:rgba(0,107,44,.16); --verse-on:rgba(91,23,201,.08); --gold:#6b4e00;
+  --tj-ghunnah:#b04800; --tj-idgham:#5e3410; --tj-iqlab:#005a91; --tj-ikhfa:#6c1590;
+  --tj-qalqalah:#b0000f; --tj-madd:#0f35b0; --tj-silent:#5c5c5c;
+}
 [data-theme=dark]{
   --bg:#0c1210; --paper:#111a16; --ink:#ebe7dc; --muted:#98a29b; --line:#25322c;
   --chip:#18231e; --bar:rgba(12,18,16,.86); --shadow:0 6px 24px rgba(0,0,0,.4);
@@ -78,6 +87,14 @@ svg{display:block}
 .sel-unit{flex:1 1 auto;width:240px}
 .sel-rec{justify-self:end;width:100%;max-width:380px}
 .acts{display:flex;gap:4px}
+/* text-size control in the top bar */
+.sizectl{display:flex;align-items:center;gap:0;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:0 2px;height:44px}
+.sizectl .ib{width:42px;height:40px;border-radius:10px}
+.sz{font-weight:700;line-height:1;white-space:nowrap}
+.sz.s1{font-size:14px} .sz.s2{font-size:21px}
+.sz b{font-size:13px;margin-left:1px}
+#sizeVal{min-width:40px;height:40px;border:0;background:transparent;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:8px;padding:0 2px}
+#sizeVal:active{background:var(--line)}
 .ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center}
 .ib:active{background:var(--chip)}
 .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -97,10 +114,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   border:1px solid var(--line);background:var(--paper);font-size:13px;white-space:nowrap}
 .lg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .lg[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.bar{grid-template-columns:auto minmax(0,auto) minmax(0,1fr) auto auto}
 @media (max-width:680px){
   .brand{display:none}
   .bar{grid-template-columns:minmax(0,1fr) auto}
-  .sel-rec{grid-column:1 / -1;grid-row:2;max-width:none}
+  .nav{grid-row:1;grid-column:1} .acts{grid-row:1;grid-column:2}
+  .sel-rec{grid-column:1;grid-row:2;max-width:none}
+  .sizectl{grid-column:2;grid-row:2}
   .sel-unit{width:auto}
   .sel-mode{width:86px;padding:0 22px 0 10px;background-position:right 7px center}
   #focusBtn{display:none}
@@ -222,6 +242,52 @@ body.sp-normal .mpage.flow .mtext{text-align:justify;text-align-last:right}
 
 .credits{max-width:900px;margin:8px auto 0;padding:0 16px 20px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
 .credits a{color:inherit}
+/* ---------- Accessibility helpers ---------- */
+/* Spotlight: fade everything except the verse being recited */
+body.spot #content .w{opacity:.22;transition:opacity .35s ease}
+body.spot #content .w.vcur{opacity:1}
+body.spot #content .ayah-no,body.spot #content .sh{opacity:.35}
+body.spot .verse:not(.on) .tr,body.spot .mtr .tr:not(.on){opacity:.3}
+/* Thicker letters */
+body.thick .ar,body.thick .mline,body.thick .mpage.flow .mtext{-webkit-text-stroke:.024em currentColor}
+body.thick .mhead,body.thick .sh,body.thick .mpage-no{-webkit-text-stroke:0}
+/* Reading ruler: a soft band on the line being recited */
+#ruler{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1;border-radius:12px;opacity:0;
+  background:rgba(255,212,0,.24);box-shadow:inset 0 0 0 2px rgba(230,170,0,.6);mix-blend-mode:multiply;
+  transition:transform .25s ease,width .25s ease,height .25s ease,opacity .25s}
+#ruler.show{opacity:1}
+[data-theme=dark] #ruler{mix-blend-mode:normal;background:rgba(255,212,0,.13)}
+/* Tooltips (hover on computers, press-and-hold on phones) */
+#tip{position:fixed;left:0;top:0;z-index:70;max-width:min(320px,calc(100vw - 16px));padding:10px 14px;border-radius:12px;
+  background:#16201b;color:#fff;font-size:16px;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .15s}
+#tip.show{opacity:1}
+/* Button names under the icons */
+body.labels .pb,body.labels .acts .ib,body.labels .sizectl .ib{position:relative}
+body.labels .pb:not(#trackBtn)::after,body.labels .acts .ib::after,body.labels .sizectl .ib::after{content:attr(data-label);position:absolute;left:-6px;right:-6px;bottom:2px;
+  font-size:10.5px;font-weight:600;line-height:1;text-align:center;white-space:nowrap;color:var(--ink)}
+body.labels .pb:not(.play){height:56px;border-radius:14px;padding-bottom:12px}
+body.labels .pb.play{margin-bottom:18px}
+body.labels .pb.play:not(#trackBtn)::after{bottom:-17px}
+body.labels .acts .ib,body.labels .sizectl .ib{height:54px;padding-bottom:13px}
+body.labels .sizectl{height:56px}
+/* Help guide */
+#help{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
+#help[hidden]{display:none}
+.help-card{background:var(--bg);color:var(--ink);width:min(640px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;
+  border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px 20px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.help-card h2{margin:0 0 4px;font-size:24px}
+.help-card .lead{margin:0 0 10px;color:var(--muted);font-size:16px;line-height:1.5}
+.help-list{list-style:none;margin:0;padding:0}
+.help-list li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.help-ic{width:50px;height:50px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--ink)}
+.help-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.help-ic.solid svg{fill:currentColor;stroke:none}
+.help-ic.ar-ic{font-family:'AlQuranIndoPak','Amiri Quran',serif;font-size:26px;font-weight:400}
+.help-list b{display:block;font-size:18px;margin-bottom:2px}
+.help-list span{font-size:16px;line-height:1.45;color:var(--muted)}
+.help-ok{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
+[data-theme=dark] .help-ok{color:#05140d}
+.dr-btn{display:block;width:100%;min-height:50px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);font-size:16px;font-weight:600}
 /* Status / loading */
 .err{text-align:center;padding:60px 16px;color:var(--muted)}
 .err button{margin-top:14px;min-height:46px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
@@ -326,17 +392,22 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
   <div class="bar">
     <a class="brand" href="#/surah/1" aria-label="Mushaf Pointer home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6a44"/><path d="M16 10c-3-1.6-6.5-1.8-9-1v13.5c2.6-.8 6-.5 9 1 3-1.5 6.4-1.8 9-1V9c-2.5-.8-6-.6-9 1z" fill="#f6efd9"/><path d="M16 10v13.5" stroke="#c8b582" stroke-width="1"/><path d="M21 24.5l2.6 4h-5.2z" fill="#4ade80"/></svg><span>Mushaf Pointer</span></a>
     <div class="nav">
-      <select id="modeSel" class="sel sel-mode" aria-label="Browse by">
+      <select id="modeSel" class="sel sel-mode" aria-label="Browse by" data-tip="Choose how to browse: by Surah, Juz (para) or Page">
         <option value="surah">Surah</option><option value="juz">Juz</option><option value="page">Page</option>
       </select>
-      <select id="unitSel" class="sel sel-unit" aria-label="Choose surah, juz or page"></select>
+      <select id="unitSel" class="sel sel-unit" aria-label="Choose surah, juz or page" data-tip="Pick the surah, juz or page to read"></select>
     </div>
-    <select id="reciterSel" class="sel sel-rec" data-setting="reciter" aria-label="Reciter"></select>
+    <select id="reciterSel" class="sel sel-rec" data-setting="reciter" aria-label="Reciter" data-tip="Choose the reciter (whose voice you hear)"></select>
+    <div class="sizectl" role="group" aria-label="Text size">
+      <button class="ib" id="sizeDown" data-label="Smaller" data-tip="Make the Arabic text smaller (−)" aria-label="Smaller text"><span class="sz s1">A<b>−</b></span></button>
+      <button id="sizeVal" data-tip="Text size. Tap for a slider to fine-tune it" aria-label="Text size, tap for a slider" aria-expanded="false">34</button>
+      <button class="ib" id="sizeUp" data-label="Bigger" data-tip="Make the Arabic text bigger (+)" aria-label="Bigger text"><span class="sz s2">A<b>+</b></span></button>
+    </div>
     <div class="acts">
-      <button class="ib" id="layoutBtn" aria-label="Switch layout"></button>
-      <button class="ib" id="fontBtn" aria-label="Text size" aria-expanded="false"><span class="aa">Aa</span></button>
-      <button class="ib" id="setBtn" aria-label="Settings"></button>
-      <button class="ib" id="focusBtn" aria-label="Focus mode"></button>
+      <button class="ib" id="layoutBtn" data-label="Layout" aria-label="Switch layout"></button>
+      <button class="ib" id="helpBtn" data-label="Help" data-tip="Show what every button does (?)" aria-label="Help: what the buttons do"></button>
+      <button class="ib" id="setBtn" data-label="Settings" data-tip="Settings: accessibility, colours, script, translation and more" aria-label="Settings"></button>
+      <button class="ib" id="focusBtn" data-label="Focus" data-tip="Focus mode: hide the top bar for a calmer screen (F)" aria-label="Focus mode"></button>
     </div>
   </div>
   <div id="fontRow" class="fontrow" hidden>
@@ -364,22 +435,58 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
       <div class="pl-sub"><span id="stWord"></span><span id="stSync" class="badge"></span></div>
     </div>
     <div class="pl-ctrl">
-      <button class="pb" id="trackBtn" aria-label="Tracking mode"></button>
-      <button class="pb txt" id="speedBtn" aria-label="Playback speed">1×</button>
-      <button class="pb solid" id="prevBtn" aria-label="Previous verse"></button>
-      <button class="pb play" id="playBtn" aria-label="Play"></button>
-      <button class="pb solid" id="nextBtn" aria-label="Next verse"></button>
-      <button class="pb" id="repeatBtn" aria-label="Repeat verse" aria-pressed="false"></button>
-      <button class="pb" id="followBtn" aria-label="Auto-scroll" aria-pressed="true"></button>
+      <button class="pb" id="trackBtn" aria-label="Tracking mode" data-label="Follow style"></button>
+      <button class="pb txt" id="speedBtn" aria-label="Playback speed" data-label="Speed" data-tip="Reciting speed. Tap to go slower or faster (0.5× to 2×)">1×</button>
+      <button class="pb solid" id="prevBtn" aria-label="Previous verse" data-label="Back" data-tip="Go back to the previous verse (←). While playing, the first tap restarts this verse"></button>
+      <button class="pb play" id="playBtn" aria-label="Play" data-label="Play" data-tip="Play the recitation (Space)"></button>
+      <button class="pb solid" id="nextBtn" aria-label="Next verse" data-label="Next" data-tip="Skip to the next verse (→)"></button>
+      <button class="pb" id="repeatBtn" aria-label="Repeat verse" aria-pressed="false" data-label="Repeat" data-tip="Repeat this verse again and again (for memorising)"></button>
+      <button class="pb" id="followBtn" aria-label="Auto-scroll" aria-pressed="true" data-label="Follow" data-tip="Auto-scroll: keep the line being recited on the screen"></button>
     </div>
-    <div class="pl-right"><select id="ayahSel" class="sel sel-ayah" aria-label="Jump to verse"></select></div>
+    <div class="pl-right"><select id="ayahSel" class="sel sel-ayah" aria-label="Jump to verse" data-tip="Jump straight to a verse"></select></div>
   </div>
 </footer>
 
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="help-card">
+    <h2 id="helpTitle">What the buttons do</h2>
+    <p class="lead">Press and hold any button to see what it does. On a computer, rest the mouse on a button.</p>
+    <ul class="help-list" id="helpList"></ul>
+    <button class="help-ok" id="helpClose">Got it</button>
+  </div>
+</div>
 <div id="scrim"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="dr-head"><h2>Settings</h2><button class="ib" id="closeDrawer" aria-label="Close settings"></button></div>
   <div class="dr-body">
+    <h3>Accessibility (low vision &amp; PCA)</h3>
+    <div class="card">
+      <div class="row" style="gap:8px"><span>Text size</span><input type="range" min="18" max="96" step="1" data-setting="size" aria-label="Arabic font size"><output class="sizeOut">30px</output></div>
+      <label class="row tog"><span>Spotlight the current verse<small>Fades the other verses so only the one being recited stands out</small></span><input type="checkbox" data-setting="spotlight"><i></i></label>
+      <label class="row tog"><span>Reading ruler<small>A soft yellow band marks the line being recited, so it is easy to find your place</small></span><input type="checkbox" data-setting="ruler"><i></i></label>
+      <label class="row tog"><span>Thicker letters<small>Makes the Arabic strokes bolder and easier to see</small></span><input type="checkbox" data-setting="thick"><i></i></label>
+      <label class="row tog"><span>Show button names<small>Writes a short name under each button</small></span><input type="checkbox" data-setting="labels"><i></i></label>
+      <label class="row tog"><span>Pinch to resize text<small>On phones and tablets: spread two fingers for bigger text, pinch them together for smaller. The arrow stays in view</small></span><input type="checkbox" data-setting="pinchText"><i></i></label>
+    </div>
+    <div class="lbl">Arrow size</div>
+    <div class="seg" data-setting="ptrScale" role="group" aria-label="Arrow size">
+      <button data-v="1">Normal</button><button data-v="1.5">Large</button><button data-v="2">Extra large</button>
+    </div>
+    <div class="lbl">Pause after each verse</div>
+    <div class="seg" data-setting="versePause" role="group" aria-label="Pause after each verse">
+      <button data-v="0">No pause</button><button data-v="2">2 seconds</button><button data-v="4">4 seconds</button>
+    </div>
+    <div class="lbl">Spacing between words</div>
+    <div class="seg" data-setting="spacing" role="group" aria-label="Word spacing">
+      <button data-v="normal">Normal</button><button data-v="wide">Wide</button><button data-v="xwide">Extra wide</button>
+    </div>
+    <div class="lbl">Colours</div>
+    <div class="seg" data-setting="theme" role="group" aria-label="Colours">
+      <button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button><button data-v="contrast">High contrast</button>
+    </div>
+    <button class="dr-btn" id="helpOpen2">Show the button guide</button>
+
     <h3>Recitation tracking</h3>
     <div class="seg" data-setting="track" role="group" aria-label="Tracking style">
       <button data-v="pointer">Moving arrow</button><button data-v="highlight">Word highlight</button><button data-v="both">Both</button>
@@ -389,7 +496,6 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
     <div class="card">
       <label class="row tog"><span>Auto-scroll<small>Keep the line being recited in view</small></span><input type="checkbox" data-setting="follow"><i></i></label>
-      <label class="row tog"><span>Pinch to enlarge text<small>On phones and tablets, zooming in makes the text bigger instead of magnifying the screen, so the arrow stays in view</small></span><input type="checkbox" data-setting="pinchText"><i></i></label>
       <label class="row tog"><span>Auto-turn pages<small>Continue to the next page / surah / juz</small></span><input type="checkbox" data-setting="autoAdvance"><i></i></label>
       <label class="row tog"><span>Repeat verse<small>Loop the current ayah (memorisation)</small></span><input type="checkbox" data-setting="repeat"><i></i></label>
     </div>
@@ -400,11 +506,6 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
     <p class="note" id="scriptNote"></p>
 
-    <h3>Spacing between words</h3>
-    <div class="seg" data-setting="spacing" role="group" aria-label="Word spacing">
-      <button data-v="normal">Normal</button><button data-v="wide">Wide</button><button data-v="xwide">Extra wide</button>
-    </div>
-    <p class="note">Wider spacing makes each word easier to pick out (helpful for low vision or PCA). With “Keep text large”, the Mushaf page lets its lines flow on narrow screens instead of shrinking the words.</p>
 
     <h3>Layout &amp; text</h3>
     <div class="seg" data-setting="layout" role="group" aria-label="Layout">
@@ -423,7 +524,6 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
         <select class="sel" data-setting="font">
           <option value="Amiri Quran">Amiri Quran</option><option value="Scheherazade New">Scheherazade New</option><option value="Amiri">Amiri</option>
         </select></div>
-      <div class="row" style="gap:8px"><span>Size</span><input type="range" min="18" max="96" step="1" data-setting="size" aria-label="Arabic font size"><output class="sizeOut">30px</output></div>
       <label class="row tog"><span>English translation<small>Shown under each verse / page</small></span><input type="checkbox" data-setting="translation"><i></i></label>
       <div class="row"><span>Translation</span><select class="sel" id="trSel" data-setting="trId"></select></div>
     </div>
@@ -449,10 +549,6 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
     <p class="note" style="margin-top:10px">Reciters in the first group use the real word-by-word timestamps that Quran.com publishes. Reciters in the second group play one audio file per verse, and the app estimates word timing from word length and tajweed (long vowels and nasal sounds get more time).</p>
 
-    <h3>Appearance</h3>
-    <div class="seg" data-setting="theme" role="group" aria-label="Theme">
-      <button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button>
-    </div>
 
     <h3>Keyboard shortcuts</h3>
     <p class="note"><code>Space</code> play / pause · <code>←</code> <code>→</code> previous / next verse · <code>F</code> focus mode · <code>Esc</code> close panel. Click any word to recite from there. Links like <code>#/surah/2/255</code>, <code>#/page/50</code> or <code>#/juz/30</code> open straight to that place.</p>
@@ -560,6 +656,9 @@ const ICONS = {
   tri:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
   mushaf:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="10" height="12" rx=".5" stroke-dasharray="2 1.4"/><path d="M9.5 10h5M9.5 12.5h5M9.5 15h5"/></svg>',
   verses:'<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h10M5 15h14M5 19h10"/></svg>',
+  help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2.1-2.5 3.7"/><path d="M12 17.3v.1" stroke-width="2.6"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M12 6c-2.4-1.4-5.2-1.6-8-.8v13c2.8-.8 5.6-.6 8 .8 2.4-1.4 5.2-1.6 8-.8v-13c-2.8-.8-5.6-.6-8 .8zM12 6v13"/></svg>',
 };
 
 /* =========================================================================
@@ -570,7 +669,9 @@ const DEFAULTS = {
   reciter:'qdc:7', speed:1, repeat:false,
   track:'both', ptrPos:'below', follow:true, autoAdvance:true,
   script:'indopak', spacing:'wide',
-  layout:'mushaf', mushafFit:'wrap', frame:'ornate', pinchText:true, font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
+  layout:'mushaf', mushafFit:'wrap', frame:'ornate', pinchText:true,
+  spotlight:false, ruler:false, thick:false, ptrScale:1, versePause:0, seenHelp:false,
+  labels:(matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0), font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
   translation:true, trId:20, tajweed:true, legend:false, tjOff:[],
   theme:'auto', source:'auto',
 };
@@ -827,6 +928,8 @@ const content = $('#content');
 const ptrEl = document.createElement('div');
 ptrEl.id = 'ptr';
 ptrEl.innerHTML = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 1.6 L22.4 18.4 L1.6 18.4 Z"/></svg>';
+const rulerEl = document.createElement('div');
+rulerEl.id = 'ruler';
 
 function wordHTML(it, wi){
   const w = it.words[wi];
@@ -929,7 +1032,7 @@ function render(){
   const cap = viewCaption();
   content.className = mush ? 'mushaf' : 'verses';
   content.innerHTML = (cap ? `<div class="view-cap">${esc(cap)}</div>` : '') + (mush ? renderMushaf() : renderVerses()) + navFooter();
-  content.appendChild(ptrEl);
+  content.appendChild(rulerEl); content.appendChild(ptrEl);
   for (const it of items) { it.els = []; it.boxes = []; }
   for (const el of content.getElementsByClassName('w')) items[+el.dataset.i].els[+el.dataset.w] = el;
   for (const el of content.querySelectorAll('[data-box]')) items[+el.dataset.box].boxes.push(el);
@@ -1199,6 +1302,12 @@ async function clipEnded(){
   if (P.advancing) return;
   P.advancing = true;
   try {
+    if (S.versePause > 0 && P.want) {                    // Settings → Pause after each verse
+      const tok = P.token;
+      internalPause();
+      await new Promise(r => setTimeout(r, S.versePause * 1000));
+      if (!P.want || tok !== P.token) return;
+    }
     if (S.repeat && P.clip) {
       await seek(P.clip.start);
       if (P.want) await audio.play().catch(() => {});
@@ -1222,6 +1331,8 @@ async function endOfView(){
 function setWant(v){
   P.want = v;
   const b = $('#playBtn'); b.innerHTML = v ? ICONS.pause : ICONS.play; b.setAttribute('aria-label', v ? 'Pause' : 'Play');
+  b.dataset.label = v ? 'Pause' : 'Play';
+  b.dataset.tip = v ? 'Pause the recitation (Space)' : 'Play the recitation (Space)';
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = v ? 'playing' : 'paused';
   if (v) startLoop(); else $('#resume').hidden = true;
 }
@@ -1309,12 +1420,15 @@ function setCursor(i, w, prog){
     if (S.track !== 'pointer') el.classList.add('on');
     if (cur.item !== i) {
       items[cur.item]?.boxes.forEach(b => b.classList.remove('on'));
+      items[cur.item]?.els.forEach(e => e.classList.remove('vcur'));
       it.boxes.forEach(b => b.classList.add('on'));
+      it.els.forEach(e => e.classList.add('vcur'));       // spotlight keeps this verse at full strength
       cur.item = i;
       onVerseChange(it);
     }
     $('#stWord').textContent = `word ${w + 1}/${it.words.length}`;
     follow(el);
+    updateRuler(el);
   }
   if (S.track === 'highlight') { if (ptr.shown) { ptr.shown = false; ptrEl.classList.remove('show'); } return; }
   if (!el._fs) el._fs = parseFloat(getComputedStyle(el).fontSize) || S.size;
@@ -1323,13 +1437,10 @@ function setCursor(i, w, prog){
   const x = r.right - cr.left - prog * r.width;                         // RTL: glide right → left
   const y = S.ptrPos === 'above' ? r.top - cr.top + fs * 0.22 : r.bottom - cr.top - fs * 0.16;
   ptr.tx = x; ptr.ty = y;
-  if (!ptr.shown) {
-    ptr.x = x; ptr.y = y; ptr.shown = true; ptrEl.classList.add('show');
-    ptrEl.style.setProperty('--pw', clamp(fs * 0.46, 12, 28) + 'px');
-  } else if (Math.abs(fs * 0.46 - (ptr.pw || 0)) > 0.5) {
-    ptrEl.style.setProperty('--pw', clamp(fs * 0.46, 12, 28) + 'px');
-  }
-  ptr.pw = fs * 0.46;
+  const pw = clamp(fs * 0.46, 12, 28) * (S.ptrScale || 1);     // Settings → Arrow size
+  if (!ptr.shown) { ptr.x = x; ptr.y = y; ptr.shown = true; ptrEl.classList.add('show'); }
+  if (Math.abs(pw - (ptr.pw || 0)) > 0.5) ptrEl.style.setProperty('--pw', pw + 'px');
+  ptr.pw = pw;
   ptr.settled = false; startLoop();
 }
 
@@ -1347,9 +1458,24 @@ function animatePointer(){
   ptrEl.style.transform = `translate3d(${ptr.x.toFixed(2)}px,${ptr.y.toFixed(2)}px,0)`;
 }
 
+// Reading ruler: a soft band across the line that holds the word being recited.
+function updateRuler(el){
+  if (!S.ruler || !el || !el.isConnected) { rulerEl.classList.remove('show'); return; }
+  const box = el.closest('.mtext') || el.closest('.ar') || el.parentElement;
+  const cr = content.getBoundingClientRect(), br = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const fs = el._fs || parseFloat(getComputedStyle(el).fontSize) || S.size;
+  const lh = parseFloat(getComputedStyle(el.closest('.mline') || el.parentElement).lineHeight) || fs * 2.4;
+  const h = Math.max(r.height, lh * 0.82), cy = (r.top + r.bottom) / 2 - cr.top;
+  const pad = Math.min(14, br.width * 0.02);
+  rulerEl.style.width = Math.max(0, br.width - pad * 2) + 'px';
+  rulerEl.style.height = h + 'px';
+  rulerEl.style.transform = `translate(${(br.left - cr.left + pad).toFixed(1)}px,${(cy - h / 2).toFixed(1)}px)`;
+  rulerEl.classList.add('show');
+}
 function refreshCursor(snap){
   if (!items.length) return;
   if (P.clip && !P.dirty) renderAt(audio.currentTime); else setCursor(P.idx, P.word || 0, 0);
+  updateRuler(cur.el);
   if (snap) { ptr.x = ptr.tx; ptr.y = ptr.ty; animatePointer(); }
 }
 
@@ -1527,17 +1653,106 @@ function applyTypography(){
   ptr.shown = false; ptrEl.classList.remove('show');
   refreshCursor(true);
 }
+function applyA11y(){
+  const b = document.body.classList;
+  b.toggle('spot', !!S.spotlight); b.toggle('thick', !!S.thick); b.toggle('labels', !!S.labels);
+  for (const el of content.getElementsByClassName('w')) el._fs = 0;
+  fitMushaf(); refreshCursor(true);
+}
+
+// ---- Help guide: every control, with its icon, name and what it does ----
+function helpItems(){
+  return [
+    [ICONS.play, true, 'Play / Pause', 'Starts or stops the recitation. A purple arrow moves under each word and the word being read turns green.'],
+    [ICONS.prev, true, 'Back', 'Goes to the previous verse. While playing, the first tap starts this verse again.'],
+    [ICONS.next, true, 'Next', 'Skips to the next verse.'],
+    ['1×', false, 'Speed', 'Makes the reciter slower or faster. Each tap changes the speed (0.5× to 2×).'],
+    [ICONS.repeat, false, 'Repeat', 'Plays the same verse again and again, for memorising.'],
+    [ICONS.follow, false, 'Follow', 'Keeps the line being recited on the screen by scrolling automatically.'],
+    [ICONS.both, false, 'Follow style', 'Chooses how the recitation is followed: the moving arrow, the green word, or both.'],
+    ['2:255', false, 'Verse picker', 'Jump straight to any verse on this page or surah.'],
+    [ICONS.book, false, 'Surah / Juz / Page', 'The two boxes at the top-left choose what to read: first how to browse, then which one.'],
+    [ICONS.mic, false, 'Reciter', 'Chooses whose voice recites.'],
+    ['A±', false, 'Text size', 'A− makes the Arabic smaller and A+ makes it bigger. Tap the number for a slider. On a phone you can also pinch with two fingers.'],
+    [ICONS.mushaf, false, 'Layout', 'Switches between the Mushaf page and one verse per row.'],
+    [ICONS.settings, false, 'Settings', 'Accessibility options (spotlight, reading ruler, bigger arrow, thicker letters, high contrast, pauses between verses), script, colours and translation.'],
+    [ICONS.help, false, 'Help', 'Opens this guide again.'],
+    ['ب', false, 'Tap a word', 'Tap any Arabic word to start reciting from that word.'],
+  ];
+}
+function openHelp(){
+  $('#helpList').innerHTML = helpItems().map(([ic, solid, name, desc]) => {
+    const isSvg = ic.startsWith('<svg'), ar = ic === 'ب';
+    return `<li><div class="help-ic${solid ? ' solid' : ''}${ar ? ' ar-ic' : ''}" aria-hidden="true">${isSvg ? ic : esc(ic)}</div><div><b>${esc(name)}</b><span>${esc(desc)}</span></div></li>`;
+  }).join('');
+  openDrawer(false);
+  $('#help').hidden = false;
+  $('#helpClose').focus({ preventScroll:true });
+}
+function closeHelp(){
+  $('#help').hidden = true;
+  if (!S.seenHelp) { S.seenHelp = true; save(); }
+}
+
+// ---- Tooltips: hover / keyboard focus on computers, press-and-hold on phones ----
+function setupTooltips(){
+  const tip = $('#tip');
+  let showTimer = 0, hideTimer = 0, holdTimer = 0, held = false, tipFor = null;
+  const text = el => el.dataset.tip || el.getAttribute('aria-label') || '';
+  const show = el => {
+    const t = text(el); if (!t) return;
+    tip.textContent = t; tip.classList.add('show'); tipFor = el;
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    const x = clamp(r.left + r.width / 2 - tw / 2, 8, innerWidth - tw - 8);
+    const y = r.top > innerHeight / 2 ? r.top - th - 10 : r.bottom + 10;
+    tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  };
+  const hide = () => { clearTimeout(showTimer); tip.classList.remove('show'); tipFor = null; };
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('[data-tip]');
+    if (!el || el === tipFor) return;
+    clearTimeout(showTimer); showTimer = setTimeout(() => show(el), 350);
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('[data-tip]');
+    if (el && !el.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el && el.matches(':focus-visible')) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') hide(); });
+  // press and hold (touch): show the description instead of pressing the button
+  document.addEventListener('touchstart', e => {
+    const el = e.target.closest('[data-tip]');
+    clearTimeout(holdTimer); held = false;
+    if (!el || e.touches.length > 1) return;
+    holdTimer = setTimeout(() => {
+      held = true; show(el); navigator.vibrate?.(12);
+      clearTimeout(hideTimer); hideTimer = setTimeout(hide, 3500);
+    }, 480);
+  }, { passive:true });
+  const cancelHold = () => clearTimeout(holdTimer);
+  document.addEventListener('touchmove', cancelHold, { passive:true });
+  document.addEventListener('touchend', cancelHold, { passive:true });
+  document.addEventListener('touchcancel', cancelHold, { passive:true });
+  document.addEventListener('click', e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('[data-tip]')) e.preventDefault(); });
+  addEventListener('scroll', hide, { passive:true });
+}
+
 function updateLayoutBtn(){
   const b = $('#layoutBtn'), m = S.layout === 'mushaf';
   b.innerHTML = m ? ICONS.verses : ICONS.mushaf;          // the icon shows what a tap switches to
   b.setAttribute('aria-label', m ? 'Switch to verse-by-verse view' : 'Switch to Mushaf page view');
-  b.title = b.getAttribute('aria-label');
+  b.dataset.tip = m ? 'Switch to one verse per row' : 'Switch to the Mushaf page view';
 }
 const TRACK_ORDER = ['pointer', 'highlight', 'both'];
 function applyTrack(){
   const b = $('#trackBtn');
   b.innerHTML = ICONS[S.track === 'pointer' ? 'arrow' : S.track] + `<small>${S.track === 'pointer' ? 'Arrow' : S.track === 'highlight' ? 'Word' : 'Both'}</small>`;
   b.setAttribute('aria-label', `Tracking: ${S.track}`);
+  b.dataset.tip = `How the recitation is followed: ${S.track === 'pointer' ? 'moving arrow' : S.track === 'highlight' ? 'green word' : 'arrow and green word'}. Tap to switch`;
   ptrEl.className = (S.ptrPos === 'above' ? 'above' : 'below') + (ptr.shown ? ' show' : '');
   if (cur.el) cur.el.classList.toggle('on', S.track !== 'pointer');
   if (S.track === 'highlight') { ptr.shown = false; ptrEl.classList.remove('show'); }
@@ -1553,6 +1768,8 @@ function syncSettingsUI(){
     if (inp.type === 'checkbox') inp.checked = !!S[k]; else inp.value = String(S[k]);
   });
   $('#speedBtn').textContent = `${S.speed}×`;
+  $('#sizeVal').textContent = S.size;
+  $('#sizeDown').disabled = S.size <= 18; $('#sizeUp').disabled = S.size >= 96;
   $('#repeatBtn').setAttribute('aria-pressed', String(!!S.repeat));
   $('#followBtn').setAttribute('aria-pressed', String(!!S.follow));
   document.body.classList.toggle('no-tr', !S.translation);
@@ -1574,6 +1791,8 @@ function setSetting(k, v){
     case 'legend': renderLegend(); break;
     case 'translation': case 'mushafFit': fitMushaf(); refreshCursor(true); break;
     case 'frame': applyScriptUI(); fitMushaf(); refreshCursor(true); break;
+    case 'spotlight': case 'thick': case 'labels': case 'ruler': applyA11y(); break;
+    case 'ptrScale': ptr.pw = 0; refreshCursor(true); break;
     case 'layout': render(); updateLayoutBtn(); break;
     case 'track': case 'ptrPos': applyTrack(); break;
     case 'speed': applySpeed(); break;
@@ -1650,7 +1869,7 @@ function observeBars(){
    EVENT WIRING
    ========================================================================= */
 function bindUI(){
-  $('#setBtn').innerHTML = ICONS.settings; $('#focusBtn').innerHTML = ICONS.focus; $('#focusExit').innerHTML = ICONS.unfocus;
+  $('#setBtn').innerHTML = ICONS.settings; $('#helpBtn').innerHTML = ICONS.help; $('#focusBtn').innerHTML = ICONS.focus; $('#focusExit').innerHTML = ICONS.unfocus;
   $('#closeDrawer').innerHTML = ICONS.close; $('#prevBtn').innerHTML = ICONS.prev; $('#nextBtn').innerHTML = ICONS.next;
   $('#repeatBtn').innerHTML = ICONS.repeat; $('#followBtn').innerHTML = ICONS.follow; $('#playBtn').innerHTML = ICONS.play;
 
@@ -1675,8 +1894,15 @@ function bindUI(){
     navigate(m, n, { verseKey:vk });
   });
   $('#unitSel').addEventListener('change', e => navigate(S.mode, +e.target.value));
-  $('#fontBtn').addEventListener('click', () => {
-    const fr = $('#fontRow'); fr.hidden = !fr.hidden; $('#fontBtn').setAttribute('aria-expanded', String(!fr.hidden));
+  const stepSize = d => setSetting('size', clamp(S.size + d, 18, 96));
+  $('#sizeDown').addEventListener('click', () => stepSize(-4));
+  $('#sizeUp').addEventListener('click', () => stepSize(4));
+  $('#helpBtn').addEventListener('click', openHelp);
+  $('#helpOpen2').addEventListener('click', openHelp);
+  $('#helpClose').addEventListener('click', closeHelp);
+  $('#help').addEventListener('click', e => { if (e.target.id === 'help') closeHelp(); });
+  $('#sizeVal').addEventListener('click', () => {
+    const fr = $('#fontRow'); fr.hidden = !fr.hidden; $('#sizeVal').setAttribute('aria-expanded', String(!fr.hidden));
   });
   $('#setBtn').addEventListener('click', () => openDrawer(true));
   $('#closeDrawer').addEventListener('click', () => openDrawer(false));
@@ -1737,7 +1963,10 @@ function bindUI(){
     else if (e.key === 'ArrowRight') { e.preventDefault(); stepVerse(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stepVerse(-1); }
     else if (e.key === 'f' || e.key === 'F') toggleFocus();
-    else if (e.key === 'Escape') { openDrawer(false); if (document.body.classList.contains('focus')) toggleFocus(false); }
+    else if (e.key === '+' || e.key === '=') setSetting('size', clamp(S.size + 4, 18, 96));
+    else if (e.key === '-' || e.key === '_') setSetting('size', clamp(S.size - 4, 18, 96));
+    else if (e.key === '?') openHelp();
+    else if (e.key === 'Escape') { if (!$('#help').hidden) closeHelp(); openDrawer(false); if (document.body.classList.contains('focus')) toggleFocus(false); }
   });
 
   // layout changes: window resize, rotating the device, browser zoom (Ctrl/Cmd +)
@@ -1765,7 +1994,8 @@ function bindUI(){
   const touchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   if (vv && touchDevice) {
     const meta = $('meta[name=viewport]'), base = meta.getAttribute('content');
-    let touches = 0, pinchTimer = 0;
+    let touches = 0, pinchTimer = 0, pinch = null;
+    const span = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
     const resetZoom = () => {                             // re-applying maximum-scale=1 makes iOS/Android zoom back out
       meta.setAttribute('content', base + ', maximum-scale=1');
       setTimeout(() => meta.setAttribute('content', base), 500);
@@ -1774,16 +2004,27 @@ function bindUI(){
       clearTimeout(pinchTimer);
       pinchTimer = setTimeout(() => {
         if (!S.pinchText || touches > 0) return;
-        const sc = vv.scale;
-        if (!(sc > 1.08)) return;
-        const size = clamp(Math.round(S.size * sc), 18, 96);
-        if (size !== S.size) setSetting('size', size);
-        resetZoom();
-        setTimeout(() => relayout(), 550);
-        toast(`Text size ${size}px. Zooming now enlarges the text so the arrow stays in view.`, 3500);
+        const sc = vv.scale, g = pinch; pinch = null;
+        if (sc > 1.08) {                                  // spread fingers: browser zoomed in -> bigger text
+          const size = clamp(Math.round(S.size * sc), 18, 96);
+          if (size !== S.size) setSetting('size', size);
+          resetZoom();
+          setTimeout(() => relayout(), 550);
+          toast(`Text size ${size}px. Pinch fingers together to make it smaller.`, 3500);
+        } else if (g && g.scale0 <= 1.02 && sc <= 1.02 && g.ratio < 0.88) {
+          // pinch fingers together at normal zoom: the browser can't zoom out further, so shrink the text ourselves
+          const size = clamp(Math.round(S.size * Math.max(0.5, g.ratio)), 18, 96);
+          if (size !== S.size) { setSetting('size', size); setTimeout(() => relayout(), 100); }
+          toast(size <= 18 ? 'Smallest text size' : `Text size ${size}px`, 2200);
+        }
       }, 380);
     };
-    document.addEventListener('touchstart', e => { touches = e.touches.length; }, { passive:true });
+    document.addEventListener('touchstart', e => {
+      touches = e.touches.length;
+      if (touches === 2) pinch = { d0: span(e.touches), ratio: 1, scale0: vv.scale };
+      else if (touches === 1) pinch = null;
+    }, { passive:true });
+    document.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) pinch.ratio = span(e.touches) / pinch.d0; }, { passive:true });
     document.addEventListener('touchend', e => { touches = e.touches.length; if (!touches) settle(); }, { passive:true });
     document.addEventListener('touchcancel', e => { touches = e.touches.length; if (!touches) settle(); }, { passive:true });
     vv.addEventListener('resize', settle);
@@ -1817,13 +2058,15 @@ function bindUI(){
   installIcon();
   applyTheme(); fillReciters(); fillTranslations(); bindUI();
   syncSettingsUI(); applyTajweed(); renderLegend(); applyTrack(); applySpeed();
-  applyScriptUI(); applyTypography(); updateLayoutBtn();
+  applyScriptUI(); applyTypography(); updateLayoutBtn(); setupTooltips();
+  document.body.classList.toggle('spot', !!S.spotlight); document.body.classList.toggle('thick', !!S.thick); document.body.classList.toggle('labels', !!S.labels);
   observeBars();
   await loadChapters();
   fillUnitSel();
   const h = parseHash();
   if (h) await navigate(h.mode, h.n, { verseKey:h.verseKey });
   else await navigate(S.mode, S[S.mode] || 1, { verseKey:S.lastKey });
+  if (!S.seenHelp) openHelp();                          // first visit: explain the buttons once
 })();
 </script>
 </body>
