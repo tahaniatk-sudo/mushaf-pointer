@@ -341,7 +341,7 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
   </div>
   <div id="fontRow" class="fontrow" hidden>
     <span class="a1">ا</span>
-    <input type="range" min="18" max="72" step="1" data-setting="size" aria-label="Arabic font size">
+    <input type="range" min="18" max="96" step="1" data-setting="size" aria-label="Arabic font size">
     <span class="a2">ا</span>
     <output class="sizeOut">30px</output>
   </div>
@@ -389,6 +389,7 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
     </div>
     <div class="card">
       <label class="row tog"><span>Auto-scroll<small>Keep the line being recited in view</small></span><input type="checkbox" data-setting="follow"><i></i></label>
+      <label class="row tog"><span>Pinch to enlarge text<small>On phones and tablets, zooming in makes the text bigger instead of magnifying the screen, so the arrow stays in view</small></span><input type="checkbox" data-setting="pinchText"><i></i></label>
       <label class="row tog"><span>Auto-turn pages<small>Continue to the next page / surah / juz</small></span><input type="checkbox" data-setting="autoAdvance"><i></i></label>
       <label class="row tog"><span>Repeat verse<small>Loop the current ayah (memorisation)</small></span><input type="checkbox" data-setting="repeat"><i></i></label>
     </div>
@@ -422,7 +423,7 @@ body.focus{padding-top:calc(var(--sat) + 8px)}
         <select class="sel" data-setting="font">
           <option value="Amiri Quran">Amiri Quran</option><option value="Scheherazade New">Scheherazade New</option><option value="Amiri">Amiri</option>
         </select></div>
-      <div class="row" style="gap:8px"><span>Size</span><input type="range" min="18" max="72" step="1" data-setting="size" aria-label="Arabic font size"><output class="sizeOut">30px</output></div>
+      <div class="row" style="gap:8px"><span>Size</span><input type="range" min="18" max="96" step="1" data-setting="size" aria-label="Arabic font size"><output class="sizeOut">30px</output></div>
       <label class="row tog"><span>English translation<small>Shown under each verse / page</small></span><input type="checkbox" data-setting="translation"><i></i></label>
       <div class="row"><span>Translation</span><select class="sel" id="trSel" data-setting="trId"></select></div>
     </div>
@@ -569,7 +570,7 @@ const DEFAULTS = {
   reciter:'qdc:7', speed:1, repeat:false,
   track:'both', ptrPos:'below', follow:true, autoAdvance:true,
   script:'indopak', spacing:'wide',
-  layout:'mushaf', mushafFit:'wrap', frame:'ornate', font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
+  layout:'mushaf', mushafFit:'wrap', frame:'ornate', pinchText:true, font:'Amiri Quran', size:(matchMedia('(min-width:900px)').matches ? 40 : 34),
   translation:true, trId:20, tajweed:true, legend:false, tjOff:[],
   theme:'auto', source:'auto',
 };
@@ -1739,11 +1740,54 @@ function bindUI(){
     else if (e.key === 'Escape') { openDrawer(false); if (document.body.classList.contains('focus')) toggleFocus(false); }
   });
 
-  // layout changes
+  // layout changes: window resize, rotating the device, browser zoom (Ctrl/Cmd +)
   let rt = 0;
-  const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { fitMushaf(); refreshCursor(true); }, 120); };
+  const relayout = (keepInView = true) => {
+    fitMushaf(); refreshCursor(true);
+    if (keepInView && cur.el) follow(cur.el, true);       // bring the word being recited back into view
+  };
+  const onResize = () => { clearTimeout(rt); rt = setTimeout(() => relayout(P.want), 150); };
   addEventListener('resize', onResize);
-  addEventListener('orientationchange', onResize);
+  // Orientation: iOS reports the new size a moment after the rotation event, so re-measure twice.
+  const onOrientation = () => {
+    document.body.classList.toggle('landscape', matchMedia('(orientation: landscape)').matches);
+    clearTimeout(rt); rt = setTimeout(() => relayout(), 120); setTimeout(() => relayout(), 450);
+  };
+  addEventListener('orientationchange', onOrientation);
+  screen.orientation?.addEventListener?.('change', onOrientation);
+  matchMedia('(orientation: landscape)').addEventListener?.('change', onOrientation);
+  document.body.classList.toggle('landscape', matchMedia('(orientation: landscape)').matches);
+
+  // Pinch-zoom on phones/tablets magnifies the screen (the "visual viewport") without changing the page,
+  // so the moving arrow slides out of the zoomed-in area. When a pinch ends, turn the zoom into a bigger
+  // text size and reset the magnification: the text reflows and the arrow + auto-scroll keep working.
+  const vv = window.visualViewport;
+  const touchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  if (vv && touchDevice) {
+    const meta = $('meta[name=viewport]'), base = meta.getAttribute('content');
+    let touches = 0, pinchTimer = 0;
+    const resetZoom = () => {                             // re-applying maximum-scale=1 makes iOS/Android zoom back out
+      meta.setAttribute('content', base + ', maximum-scale=1');
+      setTimeout(() => meta.setAttribute('content', base), 500);
+    };
+    const settle = () => {
+      clearTimeout(pinchTimer);
+      pinchTimer = setTimeout(() => {
+        if (!S.pinchText || touches > 0) return;
+        const sc = vv.scale;
+        if (!(sc > 1.08)) return;
+        const size = clamp(Math.round(S.size * sc), 18, 96);
+        if (size !== S.size) setSetting('size', size);
+        resetZoom();
+        setTimeout(() => relayout(), 550);
+        toast(`Text size ${size}px. Zooming now enlarges the text so the arrow stays in view.`, 3500);
+      }, 380);
+    };
+    document.addEventListener('touchstart', e => { touches = e.touches.length; }, { passive:true });
+    document.addEventListener('touchend', e => { touches = e.touches.length; if (!touches) settle(); }, { passive:true });
+    document.addEventListener('touchcancel', e => { touches = e.touches.length; if (!touches) settle(); }, { passive:true });
+    vv.addEventListener('resize', settle);
+  }
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.theme === 'auto') applyTheme(); });
   // Web fonts (the Indo-Pak font especially) can arrive after the first render: re-measure the page and the arrow then.
   const onFonts = () => { for (const el of content.getElementsByClassName('w')) el._fs = 0; fitMushaf(); refreshCursor(true); };
